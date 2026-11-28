@@ -84,7 +84,9 @@ func _make_judge_buttons() -> void:
 		var b := Button.new()
 		b.add_theme_font_size_override("font_size", UIStyle.SMALL + 1)
 		b.text = "LEVEL %d" % (n + 1)
-		b.pressed.connect(_start.bind(n + 1))
+		b.pressed.connect(func() -> void:
+			Game.catch_up_to(n + 1)     # the wire upgrades you could have had by then
+			_start(n + 1))
 		box.add_child(b)
 		levels.append(b)
 	var refresh := func() -> void:

@@ -299,6 +299,48 @@ func wire_bonus() -> float:
 	return wire_upgrades * UPGRADE_STEP
 
 
+## Judge mode's level buttons: skipping to level `number` gives you what a player
+## who collected every battery in the levels before it would have, spent on wire
+## upgrades. It only ever adds: if you already have more, nothing changes.
+func catch_up_to(number: int) -> void:
+	var could_have := 0
+	for n in range(1, number):
+		could_have += batteries_in_level(n)
+	# what you've earned so far = batteries in your pocket + what your upgrades cost
+	var earned := batteries
+	for i in wire_upgrades:
+		earned += UPGRADE_COSTS[i]
+	if earned >= could_have:
+		return
+	batteries += could_have - earned
+	while can_upgrade():          # buy every upgrade you can afford, cheapest first
+		batteries -= upgrade_cost()
+		wire_upgrades += 1
+	batteries_changed.emit()
+	save_game()
+
+
+## How many batteries level `number` has: its Layout tiles of kind "cell".
+## (Loading a scene without adding it to the game doesn't run its scripts' _ready,
+## so this is quick and nothing in the level starts.)
+func batteries_in_level(number: int) -> int:
+	if not has_level(number):
+		return 0
+	var scene := load(LEVELS[number - 1]) as PackedScene
+	if scene == null:
+		return 0
+	var root := scene.instantiate()
+	var layout := root.get_node_or_null("Layout") as TileMapLayer
+	var count := 0
+	if layout:
+		for c in layout.get_used_cells():
+			var data := layout.get_cell_tile_data(c)
+			if data and data.get_custom_data("kind") == "cell":
+				count += 1
+	root.free()
+	return count
+
+
 ## True the first time it's asked about `tip`, false every time after that.
 ## e.g.  if Game.first_time("cell_kept"): hud.say(...)   -> PIP explains it once.
 func first_time(tip: String) -> bool:
