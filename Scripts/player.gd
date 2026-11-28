@@ -50,8 +50,8 @@ var facing := Vector2i(0, 1)  # which way he looks: (0,1) = down, towards the ca
 var _last_x := 1              # last left/right he faced (for sprites with no "walk_up")
 var _diag := Vector2i(1, 1)   # the last diagonal he walked in...
 var _since_diag := 9.0        # ...and how long ago (s): letting go of two keys rarely
-                              # happens in the same frame, so a stop just after a
-                              # diagonal walk keeps the diagonal (see _idle_facing)
+							  # happens in the same frame, so a stop just after a
+							  # diagonal walk keeps the diagonal (see _idle_facing)
 ## The frame of a walk animation where his feet are together: held still, it's
 ## him standing (for sprites with no idle per direction, like the team's p4 one).
 const STAND_FRAME := 1
