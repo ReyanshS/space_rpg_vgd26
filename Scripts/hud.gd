@@ -385,7 +385,7 @@ func set_autopilot(on: bool) -> void:
 
 
 ## Judge mode's badge, top left of the screen: [P] PIP SOLVES THIS ROOM, with
-## an amber edge that pulses so a judge can't miss it. While PIP is walking a
+## a steady amber edge (it used to pulse; Nilay asked for it not to flash). While PIP is walking a
 ## room it reads PIP IS SOLVING IT... instead.
 func _draw_judge_badge() -> void:
 	if not _judge or _cinematic:
@@ -396,8 +396,7 @@ func _draw_judge_badge() -> void:
 	var w := key_w + UIStyle.text_width(label, size) + 12.0
 	var h := 15.0
 	var top_left := Vector2(5.0, 5.0)        # top left: the middle is for pop-up messages
-	var pulse := 0.55 + 0.45 * absf(sin(_t * 3.0))
-	UIStyle.draw_box(marker, Rect2(top_left, Vector2(w, h)), UIStyle.GLASS, Color(UIStyle.AMBER, pulse), 3)
+	UIStyle.draw_box(marker, Rect2(top_left, Vector2(w, h)), UIStyle.GLASS, Color(UIStyle.AMBER, 0.8), 3)   # steady, no flashing
 	var x := top_left.x + 6.0
 	if not _autopilot_running:
 		UIStyle.draw_key(marker, Vector2(x, top_left.y + 2.0), "P")
