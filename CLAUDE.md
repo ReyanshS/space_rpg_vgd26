@@ -180,7 +180,8 @@ m6x11 (the old font) is still in `Assets/fonts`, unused: it looked chunky becaus
   full turn the wire coils (wire.gd draws spiral coils, `COIL_GAP`). The solver's `rewrap()`
   adds `straight_on` (feet past the pole, dot > 0) instead of counting radians: the same answer
   up to 270 degrees round a pole, and its results were identical on all 3 levels. Keep them in step.
-- REEL BACK: **E while walking with the wire** (and not on a ready node) pulls you back along it (past each pole) to the last
+- REEL BACK: **holding E for `REEL_HOLD` (0.5 s) while walking with the wire** (pressed and held away from a ready
+  node; a tap does nothing, Nilay Nov 28: a too-early E before a node was annoying) pulls you back along it (past each pole) to the last
   pad it's wrapped round (`_reel_back()`), unwrapping the poles; onto a node = it holds again. Costs
   the flying time. After 0.7 s standing still away from that pad, an [E] key shows above you.
 - Pads/cells count as touched from the feet OR from BODY_UP (10 px) higher (`_touching()`),

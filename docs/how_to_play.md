@@ -28,7 +28,7 @@ they leave behind. At the end of each level you get up to three stars.
 | Move | W A S D or the arrow keys |
 | Grab the wire / read the next line | E or Space |
 | Wrap the wire round a node you're standing on | E, Space, or a left click |
-| Reel back to the last pad (while holding the wire, not on a node) | E or Space |
+| Reel back to the last pad (while holding the wire, not on a node) | hold E or Space |
 | Go back to the START pad | R |
 | Show a hint (harder puzzles) | H |
 | Pause menu (controls, quit) | Esc, or the **MENU** button (top right) |
@@ -47,7 +47,7 @@ they leave behind. At the end of each level you get up to three stars.
 - **PILLAR** (a steel support column with a purple ring): walk past it and the wire **wraps round
   it** like a rope round a post, so the wire can go round corners. Walk back and it comes off
   again. Pillars don't give you time.
-- **Reel back**: took a wrong turn? Press E while holding the wire and it pulls you back along it
+- **Reel back**: took a wrong turn? Hold E for half a second while holding the wire and it pulls you back along it
   to the last pad it's wrapped around, so you can try again. The timer keeps running while you fly.
 - **Red tiles** are live: step on one and you're shocked, and the wire snaps.
 - If the timer runs out, the wire overloads and snaps.

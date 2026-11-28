@@ -503,6 +503,10 @@ var _wire_pads: Array[Vector2i] = []      # the pads the wire you're carrying ca
 var _blinkers: Array[Vector2i] = []       # blinking grate tiles
 var _reel_tween: Tween                    # the reel-back pull, while it's happening
 var _still_time := 0.0                    # how long you've stood still holding the wire
+## Seconds you hold E (away from a node) to reel back. A quick tap does nothing.
+const REEL_HOLD := 0.5
+var _reel_hold := 0.0                     # how long E has been held for a reel-back
+var _reel_armed := false                  # E went down away from a node and is still held
 var _last_safe := Vector2.INF             # the last spot you stood on safely (for after a zap)
 var _stranded := false                    # after a fail: no safe path back to the START
 var _stranded_check := 0.0
@@ -3001,8 +3005,10 @@ func _physics_process(delta: float) -> void:
 	if _tick_o2(delta):
 		return
 	if _wire != null and player.is_wired():
-		# E (or a click) on a node = wrap the wire round it. E anywhere else
-		# while walking with the wire = reel back to the last pad it's wrapped round.
+		# E (or a click) on a node = wrap the wire round it. HOLDING E anywhere
+		# else while walking with the wire = reel back to the last pad it's wrapped
+		# round. (It used to be a tap, so pressing E a moment before you reached a
+		# node pulled you all the way back. Now a tap there does nothing.)
 		var walking := player.state == Astronaut.State.WIRED
 		if walking and _input_cooldown <= 0.0 and not autopilot_on:
 			var e := Input.is_action_just_pressed("interact")
@@ -3011,11 +3017,20 @@ func _physics_process(delta: float) -> void:
 			var click := Time.get_ticks_msec() - _click_at < 150
 			if (e or click) and _node_ready.x >= 0:
 				_click_at = -1000
+				_reel_armed = false
 				var n := _node_ready
 				_set_node_ready(Vector2i(-1, -1))
 				_touch_pad(n, "node")
 			elif e:
-				_reel_back()
+				_reel_armed = true           # pressed away from a node: start timing the hold
+				_reel_hold = 0.0
+			if _reel_armed and Input.is_action_pressed("interact") and _node_ready.x < 0:
+				_reel_hold += delta
+				if _reel_hold >= REEL_HOLD:
+					_reel_armed = false
+					_reel_back()
+			else:
+				_reel_armed = false          # let go (or reached a node): no reel
 		# stood still a moment away from the last pad? remind them they can reel back
 		_still_time = _still_time + delta if walking and not player.is_moving() else 0.0
 		hud.set_reel_prompt(_still_time > 0.7 and player.position.distance_to(_last_anchor) > 24.0 and _node_ready.x < 0)

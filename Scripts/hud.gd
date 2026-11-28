@@ -950,7 +950,7 @@ func _update_keys() -> void:
 	elif _cut_prompt.is_finite():
 		want = [["E", "hold to cut power"]]
 	elif _reel_prompt:
-		want = [["E", "reel back"]]
+		want = [["E", "hold: reel back"]]
 	elif _judge:
 		want = [["P", "PIP does it"], ["R", "restart"]]
 	elif _hint_on:
