@@ -17,7 +17,7 @@ layout = NodePath("Layout")
 complete_message = "Engineering is back online."
 lift_text = "GOING UP TO THE MAIN DECK"
 walkthrough = PackedInt32Array(1, 2, 3, 4)
-room_wire_time = PackedFloat32Array()
+room_wire_time = PackedFloat32Array(0, 0, 0, 5)
 room_titles = PackedStringArray("ENGINEERING BAY", "STORAGE", "CONDUIT HALL", "SWITCHGEAR ROOM", "LIFT CORRIDOR")
 ending_lines = PackedStringArray("Engines are warm. Hold on to something.", "Next stop, home.")
 

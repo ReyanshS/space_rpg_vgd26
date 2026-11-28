@@ -225,7 +225,7 @@ const SOUNDS := ["grab", "hum", "node", "bend", "shock", "snap", "powerup", "doo
 ## Shown on the results screen.
 @export var complete_message := "Power's back on in this part of the ship."
 ## Not empty = the EXIT is a lift (lift.gd): walking in plays a short lift ride
-## with this text on a black screen, before the results and the next level.
+## up, then the results, then this text on a black screen before the next level.
 @export var lift_text := ""
 ## The order PIP's autopilot (judge mode) does the rooms in: room numbers as in
 ## Room Titles (1 = the first). Rooms with nothing to solve are skipped. Empty =
@@ -4758,6 +4758,12 @@ func _leave(number: int) -> void:
 	await hud.fade_out(0.5)
 	if not is_inside_tree():
 		return                      # (you quit to the title meanwhile)
+	# Rode the lift up? On the black screen, the next level's title card
+	# ("LEVEL 2" + the lift_text) before it loads.
+	if _lift != null and number == level_number + 1:
+		await hud.show_card(lift_text, "LEVEL %d" % number, 1.8)
+		if not is_inside_tree():
+			return
 	Game.go_to_level(number)
 
 
@@ -4795,7 +4801,8 @@ func _spawn_lift() -> void:
 
 
 ## The lift ride (from _finish_level, before the results): step onto the middle,
-## the gates shut, it rumbles up, black screen with the lift_text.
+## the gates shut, it rumbles up, fade to black, then back for the results.
+## The title card with the lift_text comes after the results (_leave).
 func _lift_ride() -> void:
 	player.lock(false)
 	hud.hush()                                    # PIP's leftover chatter stops
@@ -4819,7 +4826,7 @@ func _lift_ride() -> void:
 	if not is_inside_tree(): return
 	await hud.fade_out(0.7)
 	if not is_inside_tree(): return
-	await hud.show_card(lift_text, "LEVEL %d" % (level_number + 1), 1.8)
+	await get_tree().create_timer(0.4).timeout    # a beat of black while it climbs
 	if not is_inside_tree(): return
 	if camera:
 		camera.zoom = zoom_was
