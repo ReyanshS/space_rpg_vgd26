@@ -4211,7 +4211,8 @@ func _fail(kind: String) -> void:
 			await get_tree().create_timer(0.85).timeout
 			if not is_inside_tree(): return
 			player.play_burnt()
-			await get_tree().create_timer(0.45).timeout
+			# burnt: 2 frames (1/3 s), then he stands there charred for a moment
+			await get_tree().create_timer(1.0).timeout
 			if not is_inside_tree(): return
 		"timeout":
 			_play("snap")

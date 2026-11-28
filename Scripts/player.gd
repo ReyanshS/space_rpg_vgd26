@@ -341,7 +341,11 @@ func _update_anim() -> void:
 	# A sprite grows and shrinks round its middle. Move it with its height, so
 	# when it squashes it squashes down onto his feet instead of floating up.
 	sprite.position.y = _sprite_y * sprite.scale.y
-	if sprite.animation != anim or not sprite.is_playing():
+	# Start it if it's a different one. Also restart a LOOPING one that stopped.
+	# A non-looping one ("burnt") that stopped has finished: it stays on its last
+	# frame. (Restarting it here made "burnt" flicker and never settle.)
+	var ended := not sprite.is_playing() and sprite.sprite_frames.get_animation_loop(anim)
+	if sprite.animation != anim or ended:
 		sprite.play(anim)
 
 
