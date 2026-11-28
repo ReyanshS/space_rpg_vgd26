@@ -361,6 +361,8 @@ const SOUNDS := ["grab", "hum", "node", "bend", "shock", "snap", "powerup", "doo
 @export var pip_fuse_locked := "That door needs a fuse. There'll be one lying around somewhere."
 ## Judge mode: offered after two fails in a room (instead of the hint line).
 @export var pip_hint_judge := "Stuck? Press P and I'll walk you through it."
+## Judge mode: said once at the start of every level.
+@export var pip_judge_tip := "Judge mode's on. Press P any time and I'll solve the room for you."
 ## Judge mode: when the autopilot takes over, and when it hands back.
 @export var pip_autopilot_start := "Hands off the controls. I've got this one."
 @export var pip_autopilot_done := "There. Your turn. P again if you want me to do the next one."
@@ -660,6 +662,19 @@ func _ready() -> void:
 	_announce_room()
 	hud.fade_rect.color.a = 1.0
 	hud.fade_in(0.6)
+	if Game.judge_mode:
+		_judge_tip()
+
+
+## Judge mode: soon after the level starts (once PIP's opening lines are over),
+## PIP tells the judge about P.
+func _judge_tip() -> void:
+	await get_tree().create_timer(1.5).timeout
+	while is_inside_tree() and hud.is_blocking():
+		await get_tree().create_timer(0.3).timeout
+	if not is_inside_tree() or autopilot_on:
+		return
+	_pip_say(pip_judge_tip)
 
 
 ## Painting fires "changed" for every tile. Instead of rebuilding many times in
@@ -1457,6 +1472,7 @@ func start_autopilot() -> void:
 
 func autopilot_begin() -> void:
 	autopilot_on = true
+	hud.set_autopilot(true)
 	player.autopilot = true
 	_clear_stranded()
 	if _wire != null:
@@ -1466,6 +1482,7 @@ func autopilot_begin() -> void:
 
 func autopilot_end() -> void:
 	autopilot_on = false
+	hud.set_autopilot(false)
 	autopilot_wraps = false
 	player.autopilot = false
 	player.auto_dir = Vector2.ZERO

@@ -121,7 +121,8 @@ var _cell_bump := 0.0
 var _fuses := 0                     # fuses you carry (dungeon levels)
 var _clamp := false                 # you carry the cable clamp
 var _map_ok := false                # this level has a map worth looking at (M)
-var _judge := false                 # judge mode: R makes PIP walk the room
+var _judge := false                 # judge mode: P makes PIP walk the room
+var _autopilot_running := false     # PIP is walking a room right now (judge badge text)
 
 # the ship map (ship_map.gd, made in _ready)
 var ship_map: ShipMap
@@ -370,10 +371,37 @@ func _on_map_closed() -> void:
 		get_tree().set_deferred("paused", false)    # (deferred: see _set_paused)
 
 
-## Judge mode on: the console shows R as "PIP does it" (autopilot.gd).
+## Judge mode on: the console shows P as "PIP does it" (autopilot.gd), and a
+## glowing badge at the top of the screen says so all the time (_draw_judge_badge).
 func set_judge(on: bool) -> void:
 	_judge = on
 	_update_keys()
+
+
+## PIP is walking a room (autopilot): the judge badge says so instead.
+func set_autopilot(on: bool) -> void:
+	_autopilot_running = on
+
+
+## Judge mode's badge, top left of the screen: [P] PIP SOLVES THIS ROOM, with
+## an amber edge that pulses so a judge can't miss it. While PIP is walking a
+## room it reads PIP IS SOLVING IT... instead.
+func _draw_judge_badge() -> void:
+	if not _judge or _cinematic:
+		return
+	var label := "PIP IS SOLVING IT..." if _autopilot_running else "PIP SOLVES THIS ROOM"
+	var size := UIStyle.SMALL + 1
+	var key_w := 0.0 if _autopilot_running else UIStyle.key_width("P") + 4.0
+	var w := key_w + UIStyle.text_width(label, size) + 12.0
+	var h := 15.0
+	var top_left := Vector2(5.0, 5.0)        # top left: the middle is for pop-up messages
+	var pulse := 0.55 + 0.45 * absf(sin(_t * 3.0))
+	UIStyle.draw_box(marker, Rect2(top_left, Vector2(w, h)), UIStyle.GLASS, Color(UIStyle.AMBER, pulse), 3)
+	var x := top_left.x + 6.0
+	if not _autopilot_running:
+		UIStyle.draw_key(marker, Vector2(x, top_left.y + 2.0), "P")
+		x += key_w
+	UIStyle.text(marker, Vector2(x, top_left.y + 11.0), label, UIStyle.AMBER, size)
 
 
 func set_fuses(n: int) -> void:
@@ -479,6 +507,7 @@ func _show_idle() -> void:
 ## The HUD is on its own layer that doesn't move with the camera, so each world
 ## position is converted into a screen position first.
 func _draw_marker() -> void:
+	_draw_judge_badge()
 	if _marker_on:
 		_draw_arrow(_marker_world, Color(1.0, 0.85, 0.3), Color(0.15, 0.08, 0.0))
 	if _speech_point.is_finite():
