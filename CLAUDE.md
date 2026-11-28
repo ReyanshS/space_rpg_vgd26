@@ -365,8 +365,8 @@ m6x11 (the old font) is still in `Assets/fonts`, unused: it looked chunky becaus
   except the first 3", and the exit too): Engineering Bay, Storage, Conduit Hall, by
   `tools/keep_rooms.py` (keeps the rooms + a 4 tile wall frame, erases the rest of the map,
   deletes the story beats / tutorial steps / hints / power links of deleted rooms; level-wide
-  beats stay; room lists and walkthrough trimmed). **There is no exit**: after the 3 rooms and
-  the lights-on cutscene the level can't be finished until the team adds one. The Conduit
+  beats stay; room lists and walkthrough trimmed). (It had no exit until Nov 28 2026: see
+  "Level 1's lift" below.) The Conduit
   Hall's old corridor towards the Reactor Hall is now a dead end (its door became wall). The
   map now starts at tile (-3, -1): `map_from_scene.py` writes the text map from Godot (0, 0)
   (blank padding) and, for maps left of / above it, an `.origin` file the solver adds back to
@@ -375,8 +375,8 @@ m6x11 (the old font) is still in `Assets/fonts`, unused: it looked chunky becaus
   it, the map wasn't touched: same 966 tiles, identical rule map): rooms ENGINEERING BAY,
   STORAGE, CONDUIT HALL (pole (20,9), node (20,4), pole (25,4), goal (25,7), door (24-26,10)
   down), SWITCHGEAR ROOM (START (25,16), nodes (28,16) (22,19) (22,26) (29,25), 5 poles, the first
-  red floor and blinking grates, goal (25,29), door (24-26,32)), LIFT CORRIDOR (a hall, still
-  no exit tile: the level can't be finished until the team paints one). Room 1's goal is now
+  red floor and blinking grates, goal (25,29), door (24-26,32)), LIFT CORRIDOR (the exit room
+  since Nov 28 2026, with the lift). Room 1's goal is now
   (4,20) and Storage's START (7,13); the tutorial arrows and guides follow them. PIP's beats
   Room4Intro (red floor + grates), Room4Grates (REACH_HERE just before the grate column at
   (26,25), where the hint route crosses), Room4Fail (the node refill tip), Room4Done.
@@ -389,6 +389,27 @@ m6x11 (the old font) is still in `Assets/fonts`, unused: it looked chunky becaus
   P during a blocking dialogue (a room's intro) used to start PIP while the astronaut was
   still LOCKED, so every room got force-powered: `autopilot.run()` now waits for
   `hud.is_blocking()` to end first.
+- **Level 1's lift** (Nov 28 2026, Nilay: "add a level transition to level 2", picked the lift
+  ride): EXIT tiles (24-26, 34-35) under the Lift Corridor, walled in (painted with
+  `tools/patch_tiles.py`, which now also has `erase C`; its C is Godot's tile coordinate, the
+  text map is shifted by the .origin: Level 1 text = Godot + (3, 1)). The exit room is the
+  corridor plus the lift, so walking through the Switchgear door finishes the level.
+  `lift_text` (level export, Level 1 = "GOING UP TO THE MAIN DECK"): not empty = `_spawn_lift()`
+  puts a `Lift` (`Scripts/lift.gd`, drawn in code: steel platform, hazard stripes on the
+  doorway side, glowing up arrows, a green lamp, gates) on the exit tiles, and `_finish_level()`
+  awaits `_lift_ride()` before the results: `hud.hush()`, film bars, he steps to the middle,
+  gates shut (`Lift.close()`), clank, shake, arrows blink, camera zooms in, fade to black,
+  `hud.show_card(lift_text, "LEVEL n")`, fade in, results. NEXT LEVEL loads the next level as
+  before. A new class_name needs Godot to rescan (open the editor, or --headless --import)
+  before a `--script` bot can use it.
+- **Level 1 tutorial arrows for every room** (Nov 28 2026, Nilay: "better instructions to
+  navigate the first level"): TutorialSteps Room3GrabWire ... Room3Door (Conduit Hall: grab,
+  round pole (20,9), node (20,4), round pole (25,4), goal, the door) and Room4GrabWire ...
+  Room4Lift (Switchgear: the solver's / team's route, node by node, then the door to the
+  lift). A step's marker must sit on a FLOOR tile of its room (on a door it belongs to no room
+  and never shows), so the door steps stand just inside the door. The crate left of the middle
+  pole of the column of three, (27,21), is a fixed wooden crate (it was already in the map:
+  it makes you weave round the poles).
 - **Hints, judge routes and "needs an upgrade" come from one solver run** (Nov 27 2026, team:
   no Inspector toggle, work it out from the batteries available):
   `python3 tools/solver2.py Levels/level_N.tscn --paths Data/routes/level_N.json --margin 3 --hints`.
@@ -831,6 +852,9 @@ hold-E cut on a lit goal (the cut idea and the Switchgear route are the team's).
 Nov 27 2026 (Claude, at the team's request): for the team's new Level 1 layout (the layout
 itself is the team's), the room names, PIP's lines for the Switchgear Room, the tutorial arrow
 fixes, the H hint routes and the judge mode routes (from the solver), and the animated pads.
+Nov 28 2026 (Claude, at Nilay's request): Level 1's lift and the lift ride to Level 2
+(`Scripts/lift.gd`, drawn in code; the black "GOING UP" card), the exit tiles, and the
+tutorial arrows for the Conduit Hall and the Switchgear Room (texts by Claude).
 Nov 26 2026 (Claude, at the team's request): nodes refill the timer and keep it full while you
 stand on them (the team's idea; Claude wrote the rule and updated the solver).
 Nov 26 2026 (Claude, at Reyansh's request): the skill tree replaced by batteries as money and the

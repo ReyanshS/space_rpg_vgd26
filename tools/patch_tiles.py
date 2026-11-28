@@ -8,6 +8,9 @@
 #   set C KIND   C becomes the plain palette tile of KIND (floor, start, goal, node, pole,
 #                discharge, crate, box, cell, ...: the kinds in layout_tileset.tres)
 #   floor C      C becomes plain floor
+#   erase C      C becomes unpainted (nothing there at all)
+# C is in Godot's tile coordinates (what the Layout shows). The text map from
+# map_from_scene.py is shifted by its .origin file (Level 1: text = Godot + (3, 1)).
 # Close the level in Godot first (or pick Reload when it asks).
 import base64, re, struct, sys
 
@@ -58,6 +61,11 @@ for op in ops:
         put(pos(w[1]), (0,) + pal[w[2]] + (0,))
     elif w[0] == 'floor':
         put(pos(w[1]), floor)
+    elif w[0] == 'erase':
+        c = pos(w[1])
+        if c in cells:
+            del cells[c]
+            order.remove(c)
     else:
         sys.exit('unknown op: ' + op)
     print('  ' + op)

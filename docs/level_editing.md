@@ -45,7 +45,7 @@ Layout either way.
 | door | `D` | opens when the room before it is powered |
 | barrier | `=` | cargo that sinks when a room next to it is powered (makes multistage rooms) |
 | cell | `*` | battery: grab it while holding the wire for +2 s |
-| spawn / exit | `P` / `E` | where you start / walking onto it finishes the level |
+| spawn / exit | `P` / `E` | where you start / walking onto it finishes the level. Give the level a **Lift Text** in the Inspector and the exit becomes a lift: a short lift ride with that text before the results (Level 1) |
 | hull / space / airlock | `,` / `~` / `A` | spacewalk tiles (Level 2) |
 | core | `@` | Level 3: power the room by looping the wire all the way round it |
 | fuse | `f` | pickup: walk over it. The console counts your fuses (no level uses fuses right now) |

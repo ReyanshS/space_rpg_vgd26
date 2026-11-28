@@ -224,6 +224,9 @@ const SOUNDS := ["grab", "hum", "node", "bend", "shock", "snap", "powerup", "doo
 @export var level_name := "ENGINEERING DECK"
 ## Shown on the results screen.
 @export var complete_message := "Power's back on in this part of the ship."
+## Not empty = the EXIT is a lift (lift.gd): walking in plays a short lift ride
+## with this text on a black screen, before the results and the next level.
+@export var lift_text := ""
 ## The order PIP's autopilot (judge mode) does the rooms in: room numbers as in
 ## Room Titles (1 = the first). Rooms with nothing to solve are skipped. Empty =
 ## every room with a START, in number order.
@@ -559,6 +562,7 @@ var test_skip_intro := false
 var _cutscene := false         # true while the cutscene moves the camera
 var _cut_cam := Vector2.ZERO   # where the cutscene camera looks (a Tween moves it)
 var _flying := false           # the ending: the camera is out in space, the ship flies off
+var _lift: Lift                # the lift on the exit tiles (only with a lift_text)
 var _ship_powered := false     # every room has power: the inside of the ship is brighter
 var _env_tween: Tween          # the tween changing the darkness tint (so two never fight)
 
@@ -611,6 +615,7 @@ func _ready() -> void:
 	_build_rooms()
 	_setup_darkness()
 	_spawn_runtime_tiles()
+	_spawn_lift()
 	_spawn_power_cells()
 	_build_conduits()
 	_setup_room_lights()
@@ -4707,7 +4712,12 @@ func _air_particles(r: Room, outer: Array[Vector2i]) -> CPUParticles2D:
 func _finish_level() -> void:
 	_complete = true
 	_input_cooldown = 1.5           # let the results screen appear before keys work
-	if not Game.has_level(level_number + 1):
+	if _lift != null and Game.has_level(level_number + 1):
+		_input_cooldown = 999.0        # no keys while the lift goes up...
+		await _lift_ride()
+		if not is_inside_tree(): return
+		_input_cooldown = 1.5          # ...then the results screen as usual
+	elif not Game.has_level(level_number + 1):
 		set_music_override("ending")   # the very last results screen: the ending theme
 		_input_cooldown = 999.0        # no keys while the ship flies away...
 		await _fly_away()
@@ -4748,6 +4758,72 @@ func _leave(number: int) -> void:
 	if not is_inside_tree():
 		return                      # (you quit to the title meanwhile)
 	Game.go_to_level(number)
+
+
+# ===================================================================== the lift to the next deck
+# A level with a `lift_text` gets a lift on its EXIT tiles (lift.gd draws it).
+# Walking in finishes the level as always, but first he rides it up: another
+# cutscene made of awaits, like the lights-on tour and the fly-away ending.
+
+## Puts a Lift on the exit tiles (if this level has a lift_text and an exit).
+func _spawn_lift() -> void:
+	if lift_text == "":
+		return
+	var cells: Array[Vector2i] = []
+	for c in _kinds:
+		if _kinds[c] == "exit":
+			cells.append(c)
+	if cells.is_empty():
+		push_warning("Level %d has a lift_text but no EXIT tiles: paint the exit where the lift goes." % level_number)
+		return
+	var lo := cells[0]
+	var hi := cells[0]
+	for c in cells:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	_lift = Lift.new()
+	_lift.position = Vector2(lo * TILE)
+	_lift.size = Vector2((hi - lo + Vector2i.ONE) * TILE)
+	# the doorway is the side where you can walk in (floor next to an exit tile)
+	for c in cells:
+		for d in DIRS4:
+			var n: Vector2i = c + d
+			if not cells.has(n) and _walkable(kind_at(n)):
+				_lift.entrance = d
+	_tile_root.add_child(_lift)
+
+
+## The lift ride (from _finish_level, before the results): step onto the middle,
+## the gates shut, it rumbles up, black screen with the lift_text.
+func _lift_ride() -> void:
+	player.lock(false)
+	hud.hush()                                    # PIP's leftover chatter stops
+	hud.set_cinematic(true)                       # film bars, no arrows or timers
+	var mid := _lift.position + _lift.size * 0.5 + Vector2(0, 8)   # his feet just below the arrows
+	var walk := create_tween()
+	walk.tween_property(player, "position", mid, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await walk.finished
+	if not is_inside_tree(): return
+	_play("door")
+	await _lift.close()
+	if not is_inside_tree(): return
+	_play("clank")
+	_play("powerup")
+	_lift.start_ride()
+	_shake_cam(1.8, 1.4)                          # the floor shudders as it starts to climb
+	var zoom_was := camera.zoom if camera else Vector2.ONE
+	if camera:
+		create_tween().tween_property(camera, "zoom", zoom_was * 1.25, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await get_tree().create_timer(0.9).timeout
+	if not is_inside_tree(): return
+	await hud.fade_out(0.7)
+	if not is_inside_tree(): return
+	await hud.show_card(lift_text, "LEVEL %d" % (level_number + 1), 1.8)
+	if not is_inside_tree(): return
+	if camera:
+		camera.zoom = zoom_was
+	hud.set_cinematic(false)
+	await hud.fade_in(0.5)
 
 
 # ===================================================================== the ending: the ship flies away

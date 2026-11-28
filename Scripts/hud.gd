@@ -1033,16 +1033,43 @@ func fade_in(duration: float) -> void:
 	await tw.finished
 
 
+## PIP stops mid-line and forgets everything still waiting to be said
+## (the results screen, the lift ride).
+func hush() -> void:
+	_queue.clear()
+	_skip_line = true
+	_cut_speech = true
+	_speech_point = Vector2.INF
+
+
+## Big text on the black screen between two places (the lift ride:
+## "GOING UP TO THE MAIN DECK"). Fades in, stays `duration` s, fades out. Await it.
+## It sits just after the Fade rect in the tree, so it's drawn on top of the black.
+func show_card(title: String, small: String, duration := 1.6) -> void:
+	var card := Control.new()
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.modulate.a = 0.0
+	card.draw.connect(func() -> void:
+		var mid := card.size * 0.5
+		UIStyle.text(card, Vector2(mid.x, mid.y - 10), small, UIStyle.DIM, UIStyle.BODY, HORIZONTAL_ALIGNMENT_CENTER)
+		UIStyle.text(card, Vector2(mid.x, mid.y + 8), title, UIStyle.AMBER, UIStyle.HEAD, HORIZONTAL_ALIGNMENT_CENTER))
+	fade_rect.add_sibling(card)
+	var tw := create_tween()
+	tw.tween_property(card, "modulate:a", 1.0, 0.35)
+	tw.tween_interval(duration)
+	tw.tween_property(card, "modulate:a", 0.0, 0.35)
+	await tw.finished
+	card.queue_free()
+
+
 # ------------------------------------------------------------------ results screen
 
 ## The level is finished: show time, cells, retries and pop in the stars one by one.
 func show_summary(number: int, message: String, stats: Dictionary, has_next: bool) -> void:
 	allow_pause = false
 	toast.visible = false
-	_queue.clear()                    # PIP stops talking: the results get the screen
-	_skip_line = true
-	_cut_speech = true
-	_speech_point = Vector2.INF
+	hush()                            # PIP stops talking: the results get the screen
 	set_objective("", Vector2.ZERO, false)
 	_show_idle()
 	$Complete/VBox/Title.text = "LEVEL %d COMPLETE" % number
