@@ -151,7 +151,7 @@ text_color = Color(0.56, 0.66, 0.78, 1)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("9_key")
-keys = PackedStringArray("U")
+keys = PackedStringArray("T")
 text = "upgrade"
 text_color = Color(0.56, 0.66, 0.78, 1)
 

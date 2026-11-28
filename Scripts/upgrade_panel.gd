@@ -10,7 +10,7 @@
 # It comes up by itself (with a chime) after a room you power, when you have
 # enough batteries for the next upgrade (level.gd _solve -> hud.offer_upgrade),
 # and any time from the UPGRADE button in the corner, the
-# pause menu, the results screen, or the U key. While it's open the game is
+# pause menu, the results screen, or the T key. While it's open the game is
 # paused (the HUD does that).
 #
 # Keys: arrows pick a button, E / Space / Enter press it, U or Esc close it.
@@ -115,7 +115,7 @@ func _input(event: InputEvent) -> void:
 	if Engine.get_process_frames() == _opened_frame:
 		return                                    # the key that opened it doesn't count
 	var key := (event as InputEventKey).physical_keycode
-	if key == KEY_U or key == KEY_ESCAPE:
+	if key == KEY_T or key == KEY_U or key == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		close()
 
@@ -190,4 +190,4 @@ func _draw_board() -> void:
 	else:
 		tip = "%d more batter%s for the next one." % [cost - Game.batteries, "y" if cost - Game.batteries == 1 else "ies"]
 	UIStyle.text(_board, Vector2(mid, y + 46), tip, UIStyle.DIM, UIStyle.SMALL + 1, HORIZONTAL_ALIGNMENT_CENTER)
-	UIStyle.text(_board, Vector2(panel.end.x - 8, panel.end.y - 6), "U  close", UIStyle.FAINT, UIStyle.SMALL, HORIZONTAL_ALIGNMENT_RIGHT)
+	UIStyle.text(_board, Vector2(panel.end.x - 8, panel.end.y - 6), "T  close", UIStyle.FAINT, UIStyle.SMALL, HORIZONTAL_ALIGNMENT_RIGHT)

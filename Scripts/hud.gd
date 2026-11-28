@@ -281,12 +281,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var key := (event as InputEventKey).physical_keycode
-	if key == KEY_U:
+	# T = the wire upgrades (T as in the old skill Tree; U still works too)
+	if key == KEY_T or key == KEY_U:
 		open_upgrade()               # any time at all
-	elif key == KEY_M and _map_ok:
-		open_map()
+	elif key == KEY_M:
+		open_map()                   # PIP's ship map, in every level
 	elif key == KEY_Q and pause_panel.visible:
-		Game.go_to_title()
+		Game.go_to_title()           # Q on the pause menu = quit to the title
 
 
 func _set_paused(on: bool) -> void:
@@ -347,8 +348,8 @@ func is_upgrade_open() -> bool:
 
 # ------------------------------------------------------------------ ship map
 
-## The level has a map worth opening (halls, fuse doors...): M works, and the
-## console's key reminders show it.
+## The level has a map with halls, fuse doors... (M works in every level now,
+## Nilay Nov 28; this is only remembered in case it's wanted again).
 func set_map_available(on: bool) -> void:
 	_map_ok = on
 	_update_keys()
@@ -983,9 +984,9 @@ func _update_keys() -> void:
 	elif _judge:
 		want = [["P", "PIP does it"], ["R", "restart"]]
 	elif _hint_on:
-		want = [["H", "hint"], ["M", "map"] if _map_ok else ["Esc", "menu"]]
+		want = [["H", "hint"], ["M", "map"]]
 	else:
-		want = [["R", "restart"], ["M", "map"] if _map_ok else ["Esc", "menu"]]
+		want = [["R", "restart"], ["M", "map"]]
 	keys_box.visible = not _o2_on or _reel_prompt or _restart_prompt or _waiting_key or _node_prompt.is_finite() \
 			or _cut_prompt.is_finite()
 	if want == _keys_shown:

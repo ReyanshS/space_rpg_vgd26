@@ -315,7 +315,7 @@ const SOUNDS := ["grab", "hum", "node", "bend", "shock", "snap", "powerup", "doo
 ## After two fails in a room that needs a longer wire than yours, when you can
 ## buy it. (Which rooms need one: the solver works it out from the batteries you
 ## could have by then, see "upgrades" in Data/routes/level_N.json.)
-@export var pip_needs_upgrade := "Your wire's too short for this room. Press U and buy a longer one."
+@export var pip_needs_upgrade := "Your wire's too short for this room. Press T and buy a longer one."
 ## The same, when you can't buy it yet. {need} = batteries you're short.
 @export var pip_needs_batteries := "Your wire's too short for this room. You need {need} more batteries."
 ## ...and a room you already powered still has batteries in it (PIP points at its

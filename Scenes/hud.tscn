@@ -444,8 +444,22 @@ text = "show a hint"
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("5_key")
-keys = PackedStringArray("U")
+keys = PackedStringArray("T")
 text = "upgrade the wire, any time"
+
+[node name="Map" type="Control" parent="Pause/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_key")
+keys = PackedStringArray("M")
+text = "the ship map"
+
+[node name="QuitKey" type="Control" parent="Pause/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_key")
+keys = PackedStringArray("Q")
+text = "quit to the title (in this menu)"
 
 [node name="Suit" type="Label" parent="Pause/VBox"]
 layout_mode = 2

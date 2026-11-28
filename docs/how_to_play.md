@@ -32,7 +32,9 @@ they leave behind. At the end of each level you get up to three stars.
 | Go back to the START pad | R |
 | Show a hint (harder puzzles) | H |
 | Pause menu (controls, quit) | Esc, or the **MENU** button (top right) |
-| Wire upgrade | U at any time, or the **UPGRADE** button (top right) |
+| Wire upgrade | T at any time, or the **UPGRADE** button (top right) |
+| Ship map | M |
+| Quit to the title | Q on the pause menu |
 | Menu buttons | click them, or pick one with the arrow keys and press E, Space or Enter |
 
 ## Rules
