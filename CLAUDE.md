@@ -306,6 +306,9 @@ m6x11 (the old font) is still in `Assets/fonts`, unused: it looked chunky becaus
   frames of 32x48: rows down, right, left, up) = animations `push_down` / `push_right` /
   `push_left` / `push_up` in `astronaut_p4_frames.tres`. player.gd plays them while
   `_push_t` > 0 (set to 0.25 s every frame `lean_on_crate()` says he's leaning).
+  `tools/art_astronaut_p4.py` builds them too (`PUSHES`), so re-running it keeps them. Edit the
+  sheets or that script, not the .tres by hand. `python tools/art_astronaut_p4.py <file>` writes a
+  copy elsewhere to compare first.
 
 ## Making levels in the editor (Nov 22 2026, team: "it should be very easy to create levels")
 - Painting is all it takes: each palette tile's `kind` gives it its art and its rules live.
